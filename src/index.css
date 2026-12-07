@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Indigo Pro — #6366f1 */
+  --accent: #6366f1;
+  --accent-dark: #4f46e5;
+  --accent-light: #eef2ff;
+  --accent-xlight: #f5f3ff;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --t1: #1e293b;
+  --t2: #475569;
+  --t3: #94a3b8;
+  --ok: #059669;
+  --ok-bg: #ecfdf5;
+  --warn: #d97706;
+  --warn-bg: #fffbeb;
+  --danger: #e11d48;
+  --danger-bg: #fff1f2;
+  --r: 14px;
+  --r-sm: 8px;
+  --r-lg: 20px;
+  --nav-bg: #1e1b4b;
+  --nav-border: #312e81;
+  --nav-text: #a5b4fc;
+  --nav-active: #c7d2fe;
+  --nav-active-bg: rgba(199, 210, 254, 0.12);
+  --node-border: rgba(165, 180, 252, 0.4);
+  --node-level: #a5b4fc;
+  --map-bg: #0a0a1e;
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+#root { min-height: 100vh; }
