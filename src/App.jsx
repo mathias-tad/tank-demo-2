@@ -250,66 +250,20 @@ export default function App() {
               <TankGraphic tank={selectedTank} />
             </div>
 
-            {/* Bottom Tabbed Section */}
-            <div className="bottom-tabs-section">
-              <div className="bottom-tab-bar">
-                {BOTTOM_TABS.map(t => (
-                  <button
-                    key={t}
-                    type="button"
-                    className={`bottom-tab${bottomTab === t ? ' active' : ''}`}
-                    onClick={() => setBottomTab(t)}
-                  >{t}</button>
-                ))}
-              </div>
-              <div className="bottom-tab-content">
-                {bottomTab === 'Alarms' && <AlarmHistory tank={selectedTank} />}
-                {bottomTab === 'Comms' && <CommStats tank={selectedTank} />}
-                {bottomTab === 'Pump' && (
-                  <>
-                    <PumpCharts />
-                    <CycleDiagnostics tank={selectedTank} />
-                  </>
-                )}
-                {bottomTab === 'Settings' && (
-                  <div className="settings-tab-content">
-                    <div className="config-grid">
-                      <div className="cfg-col">
-                        <div className="cfg-col-title">Fill Setpoints</div>
-                        {cfgField('startFill', 'Start Fill Level (ft)')}
-                        {cfgField('stopFill', 'Stop Fill Level (ft)')}
-                      </div>
-                      <div className="cfg-col">
-                        <div className="cfg-col-title">Alarm Thresholds</div>
-                        {cfgField('highAlarm', 'High Level Alarm (ft)')}
-                        {cfgField('lowAlarm', 'Low Level Alarm (ft)')}
-                      </div>
-                      <div className="cfg-col">
-                        <div className="cfg-col-title">Sensor</div>
-                        {cfgField('sensor', 'Sensor Type', 'text', ['Radar (0-5V)', 'Pressure Transducer', 'Ultrasonic', 'Float Switch'])}
-                        {cfgField('offset', 'Sensor Offset (ft)')}
-                      </div>
-                    </div>
-                    <div className="config-actions">
-                      <button type="button" className="btn-cfg-save">Save Configuration</button>
-                    </div>
-                  </div>
-                )}
-              </div>
+            {/* SOW Bottom 3 Cards (All Visible Side-by-Side & Printable — No Hidden Tabs) */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14, padding: '14px 18px' }}>
+              <CommStats tank={selectedTank} />
+              <CycleDiagnostics tank={selectedTank} />
+              <AlarmHistory tank={selectedTank} />
             </div>
 
-            {/* Events Log */}
-            <div className="events-section-wrap">
-              <EventsLog />
-            </div>
-
-            {/* Footer */}
+            {/* Original #modal-tank-detail Footer */}
             <div className="modal-footer">
-              <img src="/images/logo.png" alt="EEMACS" className="footer-logo" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-              <div className="eemacs-status">
-                <span className="eemacs-dot" />
-                <span className="eemacs-line">{EEMACS_LATEST}</span>
-                <span className="eemacs-sync">{EEMACS_SYNC}</span>
+              <img src="/images/logo-double.png" alt="Extreme Endeavors" className="footer-logo" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+              <div className="eemacs-status" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+                <strong style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Eemacs Messages</strong>
+                <span className="eemacs-line">11/29/2026, 1:42:30 AM Stopped Filling {selectedTank.name} because {selectedTank.name} Level is above {(selectedTank.height * 0.85).toFixed(2)}</span>
+                <span className="eemacs-sync">11/28/2026, 11:41:00 PM Started Filling {selectedTank.name} because {selectedTank.name} Level is below {(selectedTank.height * 0.65).toFixed(2)}</span>
               </div>
               <button type="button" className="btn-footer-close" onClick={closeTank}>Close</button>
             </div>

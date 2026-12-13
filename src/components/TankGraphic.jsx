@@ -9,6 +9,10 @@ const INNER_W = TANK_W - 8
 
 export default function TankGraphic({ tank }) {
   const [hovered, setHovered] = useState(null)
+  const [alarmPreview, setAlarmPreview] = useState('normal')
+
+  const stateColor = alarmPreview === 'alarm' ? '#ef4444' : alarmPreview === 'warn' ? '#eab308' : '#16a34a'
+  const stateBg = alarmPreview === 'alarm' ? 'rgba(239,68,68,0.08)' : alarmPreview === 'warn' ? 'rgba(234,179,8,0.1)' : 'transparent'
 
   const fillPct    = tank ? Math.round((tank.level  / tank.height) * 100) : 0
   const highSetPct = 85
@@ -32,8 +36,27 @@ export default function TankGraphic({ tank }) {
   ], [highY, lowY, tank])
 
   return (
-    <section className="card vessel-card">
-      <div className="vessel-card-top">
+    <section className="card vessel-card" style={{ borderColor: alarmPreview === 'normal' ? undefined : stateColor, background: stateBg || undefined }}>
+      <div className="vessel-card-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b' }}>Diego Artwork Slot</span>
+        <div style={{ display: 'inline-flex', gap: 4 }}>
+          {['normal', 'warn', 'alarm'].map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setAlarmPreview(s)}
+              style={{
+                fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999, cursor: 'pointer',
+                border: '1px solid ' + (alarmPreview === s ? stateColor : '#cbd5e1'),
+                background: alarmPreview === s ? stateColor : '#fff',
+                color: alarmPreview === s ? '#fff' : '#475569',
+                textTransform: 'capitalize',
+              }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
         <span className={`chip${fillPct >= highSetPct || fillPct <= lowSetPct ? ' chip-warn' : ''}`}>
           {fillPct}% Full
         </span>
@@ -110,9 +133,9 @@ export default function TankGraphic({ tank }) {
 
       <div className="status-row">
         {[
-          { label: 'Level',  value: `${tank?.level ?? '--'} ft`,          dot: 'var(--ok)',     tip: `Sensor: Radar\nRange: 0–${tank?.height} ft` },
-          { label: 'Volume', value: `${volumeGal.toLocaleString()} gal`,  dot: 'var(--ok)',     tip: `Capacity: ${tank?.capacity?.toLocaleString()} gal` },
-          { label: 'Height', value: `${tank?.height ?? '--'} ft`,         dot: 'var(--accent)', tip: 'Nominal tank height' },
+          { label: 'Level',  value: `${tank?.level ?? '--'} ft`,          dot: stateColor,     tip: `Sensor: Radar (${alarmPreview.toUpperCase()})\nRange: 0–${tank?.height} ft` },
+          { label: 'Battery', value: `${tank?.voltage ?? '12.8'} V`,      dot: stateColor,     tip: `Battery Box Overlay\nTurns red when voltage is low` },
+          { label: 'Height', value: `${tank?.height ?? '--'} ft`,         dot: '#3b82f6',      tip: 'Nominal tank height\nHover items show docs' },
         ].map((item) => (
           <div
             key={item.label}
