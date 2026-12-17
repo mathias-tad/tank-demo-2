@@ -1,3 +1,3 @@
-export const ACCENT = '#6366f1'
-export const ACCENT_DARK = '#4f46e5'
-export const P2_COLOR = '#f59e0b'
+export const ACCENT = '#0284c7'
+export const ACCENT_DARK = '#0369a1'
+export const P2_COLOR = '#38bdf8'

@@ -67,11 +67,22 @@ const RIDGE_OVERLAP = 8
 const RIDGE_STEP   = RIDGE_ROW_H - RIDGE_OVERLAP   // 30
 
 export default function GraphSection({ tank }) {
-  const [view, setView] = useState('pattern')
-  const [domain, setDomain] = useState('7D')
+  const [view, setView] = useState('trend')
+  const [domain, setDomain] = useState(() => localStorage.getItem('ee_saved_duration') || '7D')
+  const [promptDuration, setPromptDuration] = useState(null)
+
+  const handleSelectDuration = (d) => {
+    setDomain(d)
+    setPromptDuration(d)
+  }
+
+  const saveDuration = () => {
+    if (promptDuration) localStorage.setItem('ee_saved_duration', promptDuration)
+    setPromptDuration(null)
+  }
 
   const trendOption = useMemo(() => {
-    const pts = domain === '1D' ? tankLevelData.slice(-24) : tankLevelData
+    const pts = domain === '1D' ? tankLevelData.slice(-24) : domain === '3D' ? tankLevelData.slice(-72) : tankLevelData
     return {
       backgroundColor: 'transparent',
       grid: { left: 52, right: 16, top: 20, bottom: 36 },
@@ -239,32 +250,41 @@ export default function GraphSection({ tank }) {
           <div className="view-toggle">
             <button
               type="button"
-              className={`view-btn${view === 'pattern' ? ' active' : ''}`}
-              onClick={() => setView('pattern')}
-              title="Daily pattern overlay — each day as a separate line"
+              className={`view-btn${view === 'trend' ? ' active' : ''}`}
+              onClick={() => setView('trend')}
+              title="Standard time-series level graph"
             >
-              Pattern View
+              Level Graph
             </button>
             <button
               type="button"
-              className={`view-btn${view === 'trend' ? ' active' : ''}`}
-              onClick={() => setView('trend')}
-              title="Standard time-series trend"
+              className={`view-btn${view === 'pattern' ? ' active' : ''}`}
+              onClick={() => setView('pattern')}
+              title="Daily pattern ridgeline — each day as a separate row"
             >
-              Trend View
+              Ridgeline
             </button>
           </div>
           <div className="domain-toggle">
-            {(view === 'pattern' ? ['7D','14D','All'] : ['1D','7D']).map(d => (
+            {(view === 'pattern' ? ['7D','14D','All'] : ['1D','3D','7D','30D']).map(d => (
               <button
                 key={d}
                 type="button"
                 className={`domain-btn${domain === d ? ' active' : ''}`}
-                onClick={() => setDomain(d)}
+                onClick={() => handleSelectDuration(d)}
               >{d}</button>
             ))}
           </div>
         </div>
+        {promptDuration && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 12px', margin: '8px 0', borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', fontSize: 12, color: '#1e3a8a' }}>
+            <span>Set <strong>{promptDuration}</strong> duration for the next time you open the program?</span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" onClick={saveDuration} style={{ background: '#0284c7', color: '#fff', border: 'none', borderRadius: 6, padding: '3px 10px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Yes</button>
+              <button type="button" onClick={() => setPromptDuration(null)} style={{ background: '#fff', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 6, padding: '3px 9px', fontSize: 11, cursor: 'pointer' }}>No</button>
+            </div>
+          </div>
+        )}
         <div className="graph-view-label">
           {view === 'pattern'
             ? 'Ridgeline — each row = one day, overlapping fills. x = hour of day, color = date order.'

@@ -131,28 +131,68 @@ export default function TankGraphic({ tank }) {
         </svg>
       </div>
 
-      <div className="status-row">
+      {/* 3 Operator Gauges below Diego's diagram: Voltage, Comm Uptime, RSSI */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
         {[
-          { label: 'Level',  value: `${tank?.level ?? '--'} ft`,          dot: stateColor,     tip: `Sensor: Radar (${alarmPreview.toUpperCase()})\nRange: 0–${tank?.height} ft` },
-          { label: 'Battery', value: `${tank?.voltage ?? '12.8'} V`,      dot: stateColor,     tip: `Battery Box Overlay\nTurns red when voltage is low` },
-          { label: 'Height', value: `${tank?.height ?? '--'} ft`,         dot: '#3b82f6',      tip: 'Nominal tank height\nHover items show docs' },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="status-box"
-            onMouseEnter={() => setHovered(item.label)}
-            onMouseLeave={() => setHovered(null)}
-          >
-            <div className="status-box-top">
-              <span className="status-dot" style={{ background: item.dot }} />
-              <span className="status-label">{item.label}</span>
+          {
+            label: 'Voltage',
+            valText: `${tank?.voltage ?? 12.8} V`,
+            pct: Math.max(5, Math.min(100, (((tank?.voltage ?? 12.8) - 10) / 5) * 100)),
+            color: alarmPreview === 'alarm' ? '#ef4444' : alarmPreview === 'warn' ? '#eab308' : '#0284c7',
+            tip: 'Battery Voltage (10–15 V)',
+          },
+          {
+            label: 'Uptime',
+            valText: `${tank?.uptime ?? 98.7}%`,
+            pct: Math.max(5, Math.min(100, (((tank?.uptime ?? 98.7) - 80) / 20) * 100)),
+            color: '#0284c7',
+            tip: 'Comm Uptime (80–100%)',
+          },
+          {
+            label: 'RSSI',
+            valText: `${tank?.rssi ?? -72} dBm`,
+            pct: Math.max(5, Math.min(100, (((tank?.rssi ?? -72) - -120) / 70) * 100)),
+            color: '#0284c7',
+            tip: 'Signal Strength (-120 to -50 dBm)',
+          },
+        ].map((g) => {
+          const r = 24
+          const circ = Math.PI * r
+          const dash = (g.pct / 100) * circ
+          return (
+            <div
+              key={g.label}
+              title={g.tip}
+              style={{
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: 10,
+                padding: '6px 4px',
+                textAlign: 'center',
+                position: 'relative',
+              }}
+              onMouseEnter={() => setHovered(g.label)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <svg viewBox="0 0 64 36" style={{ width: 62, height: 34, display: 'block', margin: '0 auto' }}>
+                <path d="M 8 32 A 24 24 0 0 1 56 32" fill="none" stroke="#e2e8f0" strokeWidth="6" strokeLinecap="round" />
+                <path
+                  d="M 8 32 A 24 24 0 0 1 56 32"
+                  fill="none"
+                  stroke={g.color}
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={`${dash} ${circ}`}
+                />
+              </svg>
+              <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{g.valText}</div>
+              <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>{g.label}</div>
+              {hovered === g.label && (
+                <div className="status-tooltip" style={{ whiteSpace: 'pre-line' }}>{g.tip}</div>
+              )}
             </div>
-            <div className="status-value">{item.value}</div>
-            {hovered === item.label && (
-              <div className="status-tooltip" style={{ whiteSpace: 'pre-line' }}>{item.tip}</div>
-            )}
-          </div>
-        ))}
+          )
+        })}
       </div>
     </section>
   )

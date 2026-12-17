@@ -143,19 +143,10 @@ export default function App() {
             <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="modal-accent-stripe" />
 
-            {/* Header */}
+            {/* Header (#1: Only Tank Name + Icons on Right) */}
             <div className="modal-header">
               <div className="mh-left">
                 <h1 className="tank-name">{selectedTank.name}</h1>
-                <p className="tank-last-update">🕐 Last Update: {lastRefresh}</p>
-                <div className="stat-chips">
-                  <span className="stat-chip"><strong>{selectedTank.level} ft</strong> level</span>
-                  <span className="stat-chip"><strong>{selectedTank.height} ft</strong> height</span>
-                  <span className="stat-chip"><strong>{selectedTank.voltage}V</strong> battery</span>
-                  <span className="stat-chip"><strong>{selectedTank.uptime}%</strong> uptime</span>
-                  <span className="stat-chip"><strong>{selectedTank.rssi} dBm</strong> RSSI</span>
-                  {selectedTank.activeAlarm && <span className="stat-chip stat-chip-alarm">⚠ Alarm</span>}
-                </div>
               </div>
               <div className="mh-right">
                 <div ref={configRef} className="config-dropdown-wrap" style={configOpen ? { '--cfg-top': `${dropdownPos.top}px`, '--cfg-right': `${dropdownPos.right}px` } : undefined}>
@@ -250,11 +241,16 @@ export default function App() {
               <TankGraphic tank={selectedTank} />
             </div>
 
-            {/* SOW Bottom 3 Cards (All Visible Side-by-Side & Printable — No Hidden Tabs) */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14, padding: '14px 18px' }}>
-              <CommStats tank={selectedTank} />
-              <CycleDiagnostics tank={selectedTank} />
-              <AlarmHistory tank={selectedTank} />
+            {/* #4: Significant space separating easy operator view from technical details */}
+            <div style={{ marginTop: 34, paddingTop: 24, borderTop: '2px solid #cbd5e1', marginLeft: 18, marginRight: 18, marginBottom: 14 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 12 }}>
+                Technical Telemetry &amp; Diagnostics
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
+                <CommStats tank={selectedTank} />
+                <CycleDiagnostics tank={selectedTank} />
+                <AlarmHistory tank={selectedTank} />
+              </div>
             </div>
 
             {/* Original #modal-tank-detail Footer */}
