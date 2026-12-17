@@ -83,50 +83,70 @@ export default function GraphSection({ tank }) {
 
   const trendOption = useMemo(() => {
     const pts = domain === '1D' ? tankLevelData.slice(-24) : domain === '3D' ? tankLevelData.slice(-72) : tankLevelData
+    const scale = (tank?.height || 57) / 57
+    const levels = pts.map(d => Number((d.value * scale).toFixed(2)))
+    // Derive pump current (Amps) when tank level is rising
+    const pumpAmps = levels.map((v, i) => (i > 0 && v > levels[i - 1] + 0.1 ? 28.5 : 0))
     return {
       backgroundColor: 'transparent',
-      grid: { left: 52, right: 16, top: 20, bottom: 36 },
+      grid: { left: 52, right: 50, top: 28, bottom: 36 },
+      legend: {
+        top: 0,
+        right: 10,
+        textStyle: { color: '#475569', fontSize: 11 },
+        data: ['Tank Level', 'Pump Current (A)'],
+      },
       tooltip: {
         trigger: 'axis',
         backgroundColor: '#fff',
-        borderColor: '#e2e8f0',
-        textStyle: { color: '#1e293b', fontSize: 12 }
+        borderColor: '#0284c7',
+        textStyle: { color: '#1e293b', fontSize: 12 },
       },
       xAxis: {
         type: 'category',
         data: pts.map(d => d.timestamp),
-        axisLabel: { color: '#94a3b8', fontSize: 10, interval: 'auto' },
-        axisLine: { lineStyle: { color: '#e2e8f0' } }
+        axisLabel: { color: '#64748b', fontSize: 10, interval: 'auto' },
+        axisLine: { lineStyle: { color: '#cbd5e1' } },
       },
-      yAxis: {
-        type: 'value',
-        min: v => Math.floor(v.min) - 2,
-        max: v => Math.ceil(v.max) + 2,
-        axisLabel: { color: '#94a3b8', fontSize: 10, formatter: '{value} ft' },
-        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } }
-      },
-      series: [{
-        type: 'line',
-        data: pts.map(d => d.value),
-        smooth: true,
-        symbol: 'none',
-        lineStyle: { color: ACCENT, width: 2.5 },
-        areaStyle: {
-          color: {
-            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [
-              { offset: 0, color: ACCENT + '40' },
-              { offset: 1, color: ACCENT + '00' }
-            ]
-          }
+      yAxis: [
+        {
+          type: 'value',
+          name: 'Level (ft)',
+          nameTextStyle: { color: '#64748b', fontSize: 10 },
+          min: 0,
+          max: Math.ceil((tank?.height || 57) * 1.05),
+          axisLabel: { color: '#64748b', fontSize: 10, formatter: '{value} ft' },
+          splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
         },
-        markLine: {
-          silent: true, symbol: 'none',
-          lineStyle: { color: '#f59e0b', type: 'dashed', width: 1.5 },
-          label: { fontSize: 10, color: '#f59e0b', formatter: 'Fill Stop' },
-          data: [{ yAxis: pts.reduce((s, d) => s + d.value, 0) / pts.length + 4 }]
-        }
-      }]
+        {
+          type: 'value',
+          name: 'Current (A)',
+          nameTextStyle: { color: '#64748b', fontSize: 10 },
+          min: 0,
+          max: 50,
+          axisLabel: { color: '#64748b', fontSize: 10, formatter: '{value} A' },
+          splitLine: { show: false },
+        },
+      ],
+      series: [
+        {
+          name: 'Pump Current (A)',
+          type: 'bar',
+          yAxisIndex: 1,
+          data: pumpAmps,
+          barWidth: '75%',
+          itemStyle: { color: 'rgba(125, 211, 252, 0.45)', borderRadius: [2, 2, 0, 0] },
+        },
+        {
+          name: 'Tank Level',
+          type: 'line',
+          yAxisIndex: 0,
+          data: levels,
+          smooth: 0.25,
+          symbol: 'none',
+          lineStyle: { color: ACCENT, width: 2.6 },
+        },
+      ],
     }
   }, [tank, domain])
 
